@@ -12,12 +12,10 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
- * Librarian Management Panel — Manage library staff, permissions, and accounts.
- *
- * @author University Central Library — Software Engineering Division
- * @version 2.0.0
+ * Panel for managing librarian accounts, roles, and permissions.
  */
 public final class LibrarianManagementPanel extends JPanel {
 
@@ -40,7 +38,7 @@ public final class LibrarianManagementPanel extends JPanel {
     }
 
     private void build() {
-        // ── Header ────────────────────────────────────────────────────────────
+        // Header
         JPanel hdr = new JPanel(new BorderLayout(16, 0));
         hdr.setOpaque(false);
 
@@ -51,7 +49,7 @@ public final class LibrarianManagementPanel extends JPanel {
         titleBlock.add(Box.createVerticalStrut(4));
         titleBlock.add(AppTheme.label2("Manage library staff accounts, permissions, and access control"));
 
-        // ── Toolbar ───────────────────────────────────────────────────────────
+        // Toolbar actions
         JButton addBtn      = AppTheme.primaryBtn("Add Librarian");
         JButton editBtn     = AppTheme.secondaryBtn("Edit");
         JButton permBtn     = AppTheme.secondaryBtn("Assign Permissions");
@@ -85,7 +83,7 @@ public final class LibrarianManagementPanel extends JPanel {
         hdr.add(titleBlock, BorderLayout.WEST);
         hdr.add(toolbar, BorderLayout.EAST);
 
-        // ── Paginated Table ───────────────────────────────────────────────────
+        // Staff table
         table = new PaginatedTable<>(COLS, this::toRow, 25);
 
         add(hdr, BorderLayout.NORTH);
@@ -111,10 +109,22 @@ public final class LibrarianManagementPanel extends JPanel {
     public void refresh(Session s) {
         this.session = s;
         setBackground(AppTheme.bg());
+
+        // Only Admin may manage librarians
+        try {
+            facade.rbac().require(session, Permissions.LIBRARIAN_VIEW);
+        } catch (Exception ex) {
+            AppTheme.error(this, "Access denied: " + ex.getMessage());
+            return;
+        }
+
         new SwingWorker<List<User>, Void>() {
             @Override
             protected List<User> doInBackground() {
-                return facade.users().getAllUsers(session);
+                // Filter to Librarian role only
+                return facade.users().getAllUsers(session).stream()
+                        .filter(u -> u instanceof Librarian)
+                        .collect(java.util.stream.Collectors.toList());
             }
             @Override
             protected void done() {
@@ -128,7 +138,7 @@ public final class LibrarianManagementPanel extends JPanel {
         }.execute();
     }
 
-    // ── Actions ──────────────────────────────────────────────────────────────
+    // Actions
 
     private void doAdd() {
         try {

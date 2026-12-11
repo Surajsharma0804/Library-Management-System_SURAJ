@@ -13,12 +13,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Executive Reservations Panel — PaginatedTable with Book Title, Student Name,
- * status filter, date range, Mark Ready and Cancel actions.
- * Admin and Librarian only.
- *
- * @author University Central Library — Software Engineering Division
- * @version 2.0.0
+ * Staff panel for managing book reservations, filters, and hold fulfillment.
  */
 public final class ReservationsPanel extends JPanel {
 
@@ -42,10 +37,11 @@ public final class ReservationsPanel extends JPanel {
         setLayout(new BorderLayout(0, 16));
         setBorder(BorderFactory.createEmptyBorder(24, 28, 24, 28));
         build();
+        layoutBuilt = true;
     }
 
     private void build() {
-        // ── Header ────────────────────────────────────────────────────────────
+        // Header
         JPanel hdr = new JPanel(new BorderLayout(16, 0));
         hdr.setOpaque(false);
 
@@ -77,7 +73,7 @@ public final class ReservationsPanel extends JPanel {
         hdr.add(title, BorderLayout.WEST);
         hdr.add(acts, BorderLayout.EAST);
 
-        // ── Filter bar ────────────────────────────────────────────────────────
+        // Filter bar
         JPanel filterPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 6));
         filterPanel.setOpaque(false);
 
@@ -119,10 +115,10 @@ public final class ReservationsPanel extends JPanel {
         filterPanel.add(applyBtn);
         filterPanel.add(clearBtn);
 
-        // ── Paginated Table ───────────────────────────────────────────────────
+        // Paginated table
         table = new PaginatedTable<>(COLS, this::toRow, 25);
 
-        // Status pill renderer — column 4
+        // Render status column (index 4) as a colored pill
         table.getTable().getColumnModel().getColumn(4).setCellRenderer(
                 (tbl, val, isSelected, hasFocus, row, col) -> {
                     JPanel pill = AppTheme.createStatusPill(val != null ? val.toString() : "UNKNOWN");
@@ -133,7 +129,7 @@ public final class ReservationsPanel extends JPanel {
         table.getTable().getColumnModel().getColumn(1).setPreferredWidth(200);
         table.getTable().getColumnModel().getColumn(2).setPreferredWidth(150);
 
-        // ── North composite ───────────────────────────────────────────────────
+        // Top section (header + filters)
         JPanel north = new JPanel(new BorderLayout(0, 8));
         north.setOpaque(false);
         north.add(hdr, BorderLayout.NORTH);
@@ -175,15 +171,12 @@ public final class ReservationsPanel extends JPanel {
 
         // STUDENT role cannot access this panel
         if (s != null && s.role() == UserRole.STUDENT) {
-            removeAll();
-            setLayout(new BorderLayout());
-            JLabel denied = new JLabel("Access restricted — Reservations management is for Admin and Librarian only.");
-            denied.setFont(AppTheme.H3); denied.setForeground(AppTheme.RED);
-            denied.setHorizontalAlignment(SwingConstants.CENTER);
-            add(denied, BorderLayout.CENTER);
-            revalidate(); repaint();
+            showDenied("Access restricted — Reservations management is for Admin and Librarian only.");
             return;
         }
+
+        // Restore normal layout if previously showed denied view
+        ensureNormalLayout();
 
         new SwingWorker<List<Reservation>, Void>() {
             @Override
@@ -273,6 +266,33 @@ public final class ReservationsPanel extends JPanel {
             AppTheme.success(this, "Reservation cancelled successfully.");
         } catch (Exception ex) {
             AppTheme.error(this, ex.getMessage());
+        }
+    }
+
+    // Layout helpers
+
+    private boolean layoutBuilt = false;
+
+    private void showDenied(String message) {
+        removeAll();
+        setLayout(new BorderLayout());
+        JLabel denied = new JLabel(message);
+        denied.setFont(AppTheme.H3);
+        denied.setForeground(AppTheme.RED);
+        denied.setHorizontalAlignment(SwingConstants.CENTER);
+        add(denied, BorderLayout.CENTER);
+        layoutBuilt = false;
+        revalidate();
+        repaint();
+    }
+
+    private void ensureNormalLayout() {
+        if (!layoutBuilt) {
+            removeAll();
+            setLayout(new BorderLayout(0, 16));
+            setBorder(BorderFactory.createEmptyBorder(24, 28, 24, 28));
+            build();
+            layoutBuilt = true;
         }
     }
 }

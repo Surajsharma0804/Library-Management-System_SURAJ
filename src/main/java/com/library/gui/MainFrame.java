@@ -15,11 +15,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Executive Root Frame — Sidebar navigation, top header toolbar with user identity,
- * dynamic theme toggle, and card-layout content view.
- *
- * @author University Central Library — Software Engineering Division
- * @version 2.0.0
+ * Main application window with sidebar navigation, top bar, theme toggle, and card views.
  */
 public final class MainFrame extends JFrame {
 
@@ -31,7 +27,7 @@ public final class MainFrame extends JFrame {
 
     private LoginPanel loginPanel;
 
-    /* ── Panels (created lazily per role) ─────────────────────────── */
+    // Panels created lazily per role
     private DashboardPanel            dashboardPanel;
     private BooksPanel                booksPanel;
     private StudentsPanel             studentsPanel;
@@ -94,7 +90,7 @@ public final class MainFrame extends JFrame {
         AppTheme.onThemeChange(this::applyTheme);
     }
 
-    /* ── Login callback — build UI per role ───────────────────────── */
+    // Login callback: build UI for the signed-in role
 
     private void onLogin() {
         session = loginPanel.getSession();
@@ -208,7 +204,7 @@ public final class MainFrame extends JFrame {
         content.add(roomReservationPanel,"Room Reservations");
     }
 
-    /* ── Navigation ──────────────────────────────────────────────── */
+    // Navigation
 
     private void go(String name) {
         active = name;
@@ -249,7 +245,7 @@ public final class MainFrame extends JFrame {
         }
     }
 
-    /* ── Top bar ─────────────────────────────────────────────────── */
+    // Top bar
 
     private JPanel topBar() {
         JPanel bar = new JPanel(new BorderLayout()) {
@@ -313,7 +309,7 @@ public final class MainFrame extends JFrame {
             }
     }
 
-    /* ── Sidebar ─────────────────────────────────────────────────── */
+    // Sidebar
 
     private JPanel sidebar(UserRole role) {
         JPanel sb = new JPanel(new BorderLayout());
@@ -350,7 +346,7 @@ public final class MainFrame extends JFrame {
         logo.add(icon); logo.add(brandText);
         sb.add(logo, BorderLayout.NORTH);
 
-        // nav items — role specific
+        // Role-specific navigation items
         JPanel items = new JPanel();
         items.setBackground(AppTheme.sidebarBg());
         items.setLayout(new BoxLayout(items, BoxLayout.Y_AXIS));
@@ -395,6 +391,8 @@ public final class MainFrame extends JFrame {
                 addNav(items, "Reports",        "\u25AC");
                 addNav(items, "Analytics",      "\u25A3");
                 addNav(items, "Search",         "\u2315");
+                addNav(items, "Acquisitions",   "\u25B6");
+                addNav(items, "ILL",            "\u21D4");
             }
             case STUDENT -> {
                 addNav(items, "My Dashboard",    "\u25A3");
@@ -404,11 +402,12 @@ public final class MainFrame extends JFrame {
                 addNav(items, "My Fines",        "\u25C7");
                 addNav(items, "Notifications",   "\u25CB");
                 addNav(items, "My Profile",      "\u25D0");
+                addNav(items, "Room Reservations","\u25A1");
             }
         }
         sb.add(items, BorderLayout.CENTER);
 
-        // bottom — logout
+        // Sign out section at bottom of sidebar
         JPanel bottom = new JPanel();
         bottom.setBackground(AppTheme.sidebarBg());
         bottom.setBorder(BorderFactory.createEmptyBorder(0, 10, 16, 10));
@@ -448,7 +447,7 @@ public final class MainFrame extends JFrame {
         rootCards.show(root, "LOGIN");
     }
 
-    /* ── Theme ───────────────────────────────────────────────────── */
+    // Theme handling
 
     private void applyTheme() {
         root.setBackground(AppTheme.bg());
@@ -467,7 +466,7 @@ public final class MainFrame extends JFrame {
         SwingUtilities.invokeLater(() -> { revalidate(); repaint(); });
     }
 
-    /* ── Sidebar Nav Item ────────────────────────────────────────── */
+    // Sidebar navigation item
 
     class NavItem extends JPanel {
         private final String name, icon;
@@ -505,7 +504,7 @@ public final class MainFrame extends JFrame {
         }
     }
 
-    /* ── Entry point ─────────────────────────────────────────────── */
+    // Entry point
 
     public static void launch() {
         AppTheme.initLookAndFeel();

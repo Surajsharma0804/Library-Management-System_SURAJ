@@ -18,11 +18,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 /**
- * Executive Student Registry Panel â€” Manage student records, membership status,
- * instant search, and registration workflows.
- *
- * @author University Central Library â€” Software Engineering Division
- * @version 2.0.0
+ * Panel for managing student records, membership status, search, and CSV import.
  */
 public final class StudentsPanel extends JPanel {
 
@@ -229,6 +225,8 @@ public final class StudentsPanel extends JPanel {
 
     private void suspendStudent() {
         if (session == null) return;
+        try { facade.rbac().require(session, Permissions.STUDENT_SUSPEND); }
+        catch (Exception ex) { AppTheme.error(this, "Access denied: " + ex.getMessage()); return; }
         String regNo = getSelectedRegNo();
         if (regNo == null) return;
         if (JOptionPane.showConfirmDialog(this, "Suspend student " + regNo + "?",
@@ -239,6 +237,8 @@ public final class StudentsPanel extends JPanel {
 
     private void activateStudent() {
         if (session == null) return;
+        try { facade.rbac().require(session, Permissions.STUDENT_ACTIVATE); }
+        catch (Exception ex) { AppTheme.error(this, "Access denied: " + ex.getMessage()); return; }
         String regNo = getSelectedRegNo();
         if (regNo == null) return;
         try { ctrl.activate(session, regNo); refresh(session); AppTheme.success(this, "Student " + regNo + " activated."); }
@@ -247,6 +247,8 @@ public final class StudentsPanel extends JPanel {
 
     private void removeStudent() {
         if (session == null) return;
+        try { facade.rbac().require(session, Permissions.STUDENT_DELETE); }
+        catch (Exception ex) { AppTheme.error(this, "Access denied: " + ex.getMessage()); return; }
         String regNo = getSelectedRegNo();
         if (regNo == null) return;
         if (JOptionPane.showConfirmDialog(this, "Permanently remove student " + regNo + "?\nThis cannot be undone.",
@@ -257,6 +259,8 @@ public final class StudentsPanel extends JPanel {
 
     private void resetPassword() {
         if (session == null) return;
+        try { facade.rbac().require(session, Permissions.STUDENT_RESET_PASSWORD); }
+        catch (Exception ex) { AppTheme.error(this, "Access denied: " + ex.getMessage()); return; }
         String regNo = getSelectedRegNo();
         if (regNo == null) return;
         String newPw = JOptionPane.showInputDialog(this, "Enter new password for " + regNo + ":",
@@ -291,6 +295,8 @@ public final class StudentsPanel extends JPanel {
 
     private void importCsv() {
         if (session == null) return;
+        try { facade.rbac().require(session, Permissions.STUDENT_IMPORT); }
+        catch (Exception ex) { AppTheme.error(this, "Access denied: " + ex.getMessage()); return; }
         JFileChooser chooser = new JFileChooser();
         chooser.setDialogTitle("Select CSV File");
         chooser.setFileFilter(new FileNameExtensionFilter("CSV Files (*.csv)", "csv"));
@@ -320,6 +326,8 @@ public final class StudentsPanel extends JPanel {
 
     private void addStudent() {
         if (session == null) return;
+        try { facade.rbac().require(session, Permissions.STUDENT_ADD); }
+        catch (Exception ex) { AppTheme.error(this, "Access denied: " + ex.getMessage()); return; }
 
         JPanel f = new JPanel(new GridLayout(0, 2, 12, 12));
         f.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));

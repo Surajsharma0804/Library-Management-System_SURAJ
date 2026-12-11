@@ -1,8 +1,10 @@
 package com.library.gui;
 
 import com.library.enums.FineStatus;
+import com.library.enums.UserRole;
 import com.library.facade.LibraryFacade;
 import com.library.model.Fine;
+import com.library.security.Permissions;
 import com.library.security.Session;
 
 import javax.swing.*;
@@ -11,10 +13,7 @@ import java.awt.*;
 import java.util.List;
 
 /**
- * Executive Fine Management Panel — Track, filter, and process fine payments.
- *
- * @author University Central Library — Software Engineering Division
- * @version 2.0.0
+ * Panel for viewing, filtering, and collecting overdue fines.
  */
 public final class FinesPanel extends JPanel {
 
@@ -93,6 +92,15 @@ public final class FinesPanel extends JPanel {
     public void refresh(Session s) {
         this.session = s;
         setBackground(AppTheme.bg());
+
+        // Only Admin and Librarian may view all fines
+        try {
+            facade.rbac().require(session, Permissions.FINE_VIEW_ALL);
+        } catch (Exception ex) {
+            model.setRowCount(0);
+            return;
+        }
+
         model.setRowCount(0);
         List<Fine> fines = facade.fineRepo().findAll();
         fines.stream()
@@ -113,6 +121,12 @@ public final class FinesPanel extends JPanel {
 
     private void collectFine() {
         if (session == null) return;
+        try {
+            facade.rbac().require(session, Permissions.FINE_COLLECT);
+        } catch (Exception ex) {
+            AppTheme.error(this, "Access denied: " + ex.getMessage());
+            return;
+        }
         int row = table.getSelectedRow();
         if (row < 0) {
             AppTheme.error(this, "Please select a fine record from the table to process payment.");

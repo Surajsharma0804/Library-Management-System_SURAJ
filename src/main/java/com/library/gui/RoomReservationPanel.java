@@ -18,8 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Room Reservation Panel — Study room booking for students.
- * Requirements: 24.1, 24.2
+ * Panel for students to browse and book study rooms.
  */
 public final class RoomReservationPanel extends JPanel {
 
@@ -153,15 +152,7 @@ public final class RoomReservationPanel extends JPanel {
 
         // STUDENT only
         if (session.role() != UserRole.STUDENT) {
-            removeAll();
-            setLayout(new BorderLayout());
-            JLabel denied = new JLabel("Room reservations are only available for students.");
-            denied.setFont(AppTheme.H3);
-            denied.setForeground(AppTheme.RED);
-            denied.setHorizontalAlignment(SwingConstants.CENTER);
-            add(denied, BorderLayout.CENTER);
-            revalidate();
-            repaint();
+            AppTheme.error(this, "Room reservations are only available for students.");
             return;
         }
 
@@ -169,15 +160,7 @@ public final class RoomReservationPanel extends JPanel {
         try {
             facade.rbac().require(session, Permissions.ROOM_RESERVATION_CREATE);
         } catch (Exception ex) {
-            removeAll();
-            setLayout(new BorderLayout());
-            JLabel denied = new JLabel("ROOM_RESERVATION_CREATE permission required.");
-            denied.setFont(AppTheme.H3);
-            denied.setForeground(AppTheme.RED);
-            denied.setHorizontalAlignment(SwingConstants.CENTER);
-            add(denied, BorderLayout.CENTER);
-            revalidate();
-            repaint();
+            AppTheme.error(this, "ROOM_RESERVATION_CREATE permission required.");
             return;
         }
 

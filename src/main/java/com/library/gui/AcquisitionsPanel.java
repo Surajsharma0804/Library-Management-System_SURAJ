@@ -1,7 +1,6 @@
 package com.library.gui;
 
 import com.library.enums.AcquisitionStatus;
-import com.library.enums.UserRole;
 import com.library.facade.LibraryFacade;
 import com.library.model.Acquisition;
 import com.library.security.Permissions;
@@ -12,8 +11,7 @@ import java.awt.*;
 import java.util.List;
 
 /**
- * Acquisitions Panel — Book acquisition requests and approval workflow.
- * Requirements: 22.1, 22.2
+ * Panel for submitting and reviewing book acquisition requests.
  */
 public final class AcquisitionsPanel extends JPanel {
 
@@ -108,15 +106,7 @@ public final class AcquisitionsPanel extends JPanel {
         try {
             facade.rbac().require(session, Permissions.ACQUISITION_REQUEST);
         } catch (Exception ex) {
-            removeAll();
-            setLayout(new BorderLayout());
-            JLabel denied = new JLabel("Access restricted — ACQUISITION_REQUEST permission required.");
-            denied.setFont(AppTheme.H3);
-            denied.setForeground(AppTheme.RED);
-            denied.setHorizontalAlignment(SwingConstants.CENTER);
-            add(denied, BorderLayout.CENTER);
-            revalidate();
-            repaint();
+            AppTheme.error(this, "Access restricted — ACQUISITION_REQUEST permission required.");
             return;
         }
 
@@ -199,10 +189,12 @@ public final class AcquisitionsPanel extends JPanel {
 
     private void doApprove() {
         if (session == null) return;
-        
-        // Check admin permission
-        if (session.role() != UserRole.ADMIN) {
-            AppTheme.error(this, "Only administrators can approve acquisition requests.");
+
+        // Check admin permission via RBAC
+        try {
+            facade.rbac().require(session, Permissions.ACQUISITION_APPROVE);
+        } catch (Exception ex) {
+            AppTheme.error(this, "Access denied: " + ex.getMessage());
             return;
         }
 
@@ -231,10 +223,12 @@ public final class AcquisitionsPanel extends JPanel {
 
     private void doReject() {
         if (session == null) return;
-        
-        // Check admin permission
-        if (session.role() != UserRole.ADMIN) {
-            AppTheme.error(this, "Only administrators can reject acquisition requests.");
+
+        // Check admin permission via RBAC
+        try {
+            facade.rbac().require(session, Permissions.ACQUISITION_APPROVE);
+        } catch (Exception ex) {
+            AppTheme.error(this, "Access denied: " + ex.getMessage());
             return;
         }
 

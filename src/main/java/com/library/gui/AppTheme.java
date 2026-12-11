@@ -15,17 +15,13 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Executive Design System — Provides FlatLaf integration, slate/zinc color tokens,
- * typography scale, and clean component factories for an enterprise-grade GUI.
- *
- * @author University Central Library — Software Engineering Division
- * @version 2.0.0
+ * Shared FlatLaf setup, color palette, typography, and Swing component helpers.
  */
 public final class AppTheme {
 
     private AppTheme() {}
 
-    /* ────────── Theme state & LookAndFeel ────────────────────────── */
+    // Theme state and LookAndFeel setup
 
     private static boolean darkMode = false;
     private static final List<Runnable> listeners = new ArrayList<>();
@@ -49,7 +45,7 @@ public final class AppTheme {
             try {
                 UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
             } catch (Exception fallback) {
-                // last resort — use whatever default is available
+                // Fallback to whatever default LookAndFeel is active
             }
         }
     }
@@ -65,7 +61,7 @@ public final class AppTheme {
     /** Removes all theme-change listeners. Call on logout to prevent stale references. */
     public static void clearListeners() { listeners.clear(); }
 
-    /* ────────── Executive Colour Palette ─────────────────────────── */
+    // Color palette
 
     // Backgrounds
     public static Color bg()          { return darkMode ? c(0x121417) : c(0xF8FAFC); }
@@ -92,7 +88,7 @@ public final class AppTheme {
     public static Color tableAlt()    { return darkMode ? c(0x17191D) : c(0xF8FAFC); }
     public static Color tableHdr()    { return darkMode ? c(0x141619) : c(0xF1F5F9); }
 
-    // Accents (Executive Sober Tones)
+    // Accent colors
     public static final Color ACCENT  = c(0x2563EB); // Royal Blue
     public static final Color ACCENT2 = c(0x3B82F6);
     public static final Color GREEN   = c(0x16A34A); // Emerald
@@ -100,9 +96,9 @@ public final class AppTheme {
     public static final Color RED     = c(0xDC2626); // Crimson Red
     public static final Color VIOLET  = c(0x7C3AED); // Indigo
     public static final Color TEAL    = c(0x0D9488); // Deep Teal
-    public static final Color ROSE    = c(0xE11D48); // Executive Rose
+    public static final Color ROSE    = c(0xE11D48); // Rose
 
-    /* ────────── Typography Scale ────────────────────────────────── */
+    // Typography scale
 
     private static final String FONT_FAMILY = resolveSystemFont();
 
@@ -132,14 +128,14 @@ public final class AppTheme {
     public static final Font LOGO     = new Font(FONT_FAMILY, Font.BOLD, 18);
     public static final Font BTN      = new Font(FONT_FAMILY, Font.BOLD, 13);
 
-    /* ────────── Dimensions ─────────────────────────────────────── */
+    // Layout dimensions
 
     public static final int SIDEBAR_W = 240;
     public static final int CARD_R    = 10;
     public static final int BTN_R     = 8;
     public static final int INP_R     = 8;
 
-    /* ────────── Rendering Hints ────────────────────────────────── */
+    // Rendering hints
 
     public static void aa(Graphics g) {
         var g2 = (Graphics2D) g;
@@ -148,7 +144,7 @@ public final class AppTheme {
         g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
     }
 
-    /* ────────── Component Factories ────────────────────────────── */
+    // Component factories
 
     public static JButton primaryBtn(String text) {
         var btn = new JButton(text) {
@@ -255,7 +251,7 @@ public final class AppTheme {
         return cb;
     }
 
-    /* ────────── Status Pill Component ───────────────────────────── */
+    // Status pill component
 
     public static JPanel createStatusPill(String statusText) {
         String st = statusText != null ? statusText.toUpperCase() : "UNKNOWN";
@@ -281,11 +277,25 @@ public final class AppTheme {
             }
         }
 
+        // Store pill bg for use in paintComponent
+        final Color pillBg = bgCol;
         JPanel pill = new JPanel() {
             @Override protected void paintComponent(Graphics g) {
                 aa(g); var g2 = (Graphics2D) g;
-                g2.setColor(bgCol);
-                g2.fill(new RoundRectangle2D.Float(0, 0, getWidth(), getHeight(), 12, 12));
+                // If opaque (selected), use the parent table selection bg; otherwise pill color
+                if (isOpaque()) {
+                    g2.setColor(getBackground());
+                    g2.fillRect(0, 0, getWidth(), getHeight());
+                } else {
+                    // transparent row bg first
+                    Container parent = getParent();
+                    if (parent != null) {
+                        g2.setColor(parent.getBackground());
+                        g2.fillRect(0, 0, getWidth(), getHeight());
+                    }
+                    g2.setColor(pillBg);
+                    g2.fill(new RoundRectangle2D.Float(2, 4, getWidth() - 4, getHeight() - 8, 12, 12));
+                }
             }
         };
         pill.setOpaque(false);
@@ -297,13 +307,13 @@ public final class AppTheme {
         return pill;
     }
 
-    /* ────────── Labels ─────────────────────────────────────────── */
+    // Labels
 
     public static JLabel label(String t)   { var l = new JLabel(t); l.setFont(BODY);  l.setForeground(fg());          return l; }
     public static JLabel label2(String t)  { var l = new JLabel(t); l.setFont(SMALL); l.setForeground(fgSecondary()); return l; }
     public static JLabel heading(String t) { var l = new JLabel(t); l.setFont(H2);    l.setForeground(fg());          return l; }
 
-    /* ────────── Metric Card ────────────────────────────────────── */
+    // Metric card
 
     public static JPanel metricCard(String title, String value, Color accent) {
         return metricCard(title, value, null, accent);
@@ -346,7 +356,7 @@ public final class AppTheme {
         return card;
     }
 
-    /* ────────── Table Styling ──────────────────────────────────── */
+    // Table styling
 
     public static void styleTable(JTable t) {
         t.setFont(TABLE); t.setForeground(fg()); t.setBackground(bgCard());
@@ -397,7 +407,7 @@ public final class AppTheme {
         return sp;
     }
 
-    /* ────────── Theme Toggle Button ────────────────────────────── */
+    // Theme toggle button
 
     public static JButton themeBtn() {
         var b = new JButton() {
@@ -437,7 +447,7 @@ public final class AppTheme {
         return b;
     }
 
-    /* ────────── Dialog Helpers ──────────────────────────────────── */
+    // Dialog helpers
 
     public static void error(Component p, String m)   { JOptionPane.showMessageDialog(p, m, "Error",   JOptionPane.ERROR_MESSAGE); }
     public static void success(Component p, String m) { JOptionPane.showMessageDialog(p, m, "Success", JOptionPane.INFORMATION_MESSAGE); }
@@ -445,7 +455,7 @@ public final class AppTheme {
         return JOptionPane.showConfirmDialog(p, m, "Confirm", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION;
     }
 
-    /* ────────── Utilities ──────────────────────────────────────── */
+    // Utilities
 
     private static Color c(int rgb) { return new Color(rgb); }
 

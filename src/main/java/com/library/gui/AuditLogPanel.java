@@ -13,11 +13,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
- * Executive Audit Log Panel — Real-time security and action auditing with
- * PaginatedTable, date-range filters, actor search, and action-type filter.
- *
- * @author University Central Library — Software Engineering Division
- * @version 2.0.0
+ * Audit log panel with paginated table, date range, actor, and action filters.
  */
 public final class AuditLogPanel extends JPanel {
 
@@ -47,7 +43,7 @@ public final class AuditLogPanel extends JPanel {
     }
 
     private void build() {
-        // ── Header ────────────────────────────────────────────────────────────
+        // Header
         JPanel hdr = new JPanel(new BorderLayout(16, 0));
         hdr.setOpaque(false);
 
@@ -70,7 +66,7 @@ public final class AuditLogPanel extends JPanel {
         hdr.add(titleBlock, BorderLayout.WEST);
         hdr.add(acts, BorderLayout.EAST);
 
-        // ── Filter Panel ──────────────────────────────────────────────────────
+        // Filter bar
         JPanel filterPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 6));
         filterPanel.setOpaque(false);
 
@@ -126,7 +122,7 @@ public final class AuditLogPanel extends JPanel {
         filterPanel.add(applyBtn);
         filterPanel.add(clearBtn);
 
-        // ── Paginated Table ───────────────────────────────────────────────────
+        // Paginated table
         table = new PaginatedTable<>(COLS, this::toRow, 25);
 
         // Status pill renderer for Action column (index 3)
@@ -139,7 +135,7 @@ public final class AuditLogPanel extends JPanel {
                 });
         table.getTable().getColumnModel().getColumn(6).setPreferredWidth(280);
 
-        // ── North composite panel ─────────────────────────────────────────────
+        // Top section (header + filters)
         JPanel north = new JPanel(new BorderLayout(0, 8));
         north.setOpaque(false);
         north.add(hdr, BorderLayout.NORTH);
@@ -153,11 +149,17 @@ public final class AuditLogPanel extends JPanel {
         this.session = s;
         setBackground(AppTheme.bg());
 
+        if (session == null) {
+            countLabel.setText("No active session.");
+            return;
+        }
+
         // Check AUDIT_VIEW permission
         try {
             facade.rbac().require(session, Permissions.AUDIT_VIEW);
         } catch (Exception ex) {
             countLabel.setText("Access denied — AUDIT_VIEW permission required.");
+            AppTheme.error(this, "Access denied: " + ex.getMessage());
             return;
         }
 

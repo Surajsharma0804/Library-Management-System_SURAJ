@@ -12,10 +12,7 @@ import java.awt.*;
 import java.util.List;
 
 /**
- * Executive Circulation Panel — Book issue, return, renewal, and due-date tracking.
- *
- * @author University Central Library — Software Engineering Division
- * @version 2.0.0
+ * Circulation panel for issuing, returning, and renewing books.
  */
 public final class BorrowPanel extends JPanel {
 
@@ -143,6 +140,8 @@ public final class BorrowPanel extends JPanel {
 
     private void issueBook() {
         if (session == null) return;
+        try { facade.rbac().require(session, Permissions.BORROW_ISSUE); }
+        catch (Exception ex) { AppTheme.error(this, "Access denied: " + ex.getMessage()); return; }
 
         JPanel f = new JPanel(new GridLayout(2, 2, 12, 12));
         f.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
@@ -167,6 +166,8 @@ public final class BorrowPanel extends JPanel {
 
     private void returnBook() {
         if (session == null) return;
+        try { facade.rbac().require(session, Permissions.BORROW_RETURN); }
+        catch (Exception ex) { AppTheme.error(this, "Access denied: " + ex.getMessage()); return; }
         int row = table.getSelectedRow();
         String id = row >= 0 ? (String) model.getValueAt(row, 0) :
                 JOptionPane.showInputDialog(this, "Enter Borrow Record ID:");
@@ -182,6 +183,8 @@ public final class BorrowPanel extends JPanel {
 
     private void renewBook() {
         if (session == null) return;
+        try { facade.rbac().require(session, Permissions.BORROW_RENEW); }
+        catch (Exception ex) { AppTheme.error(this, "Access denied: " + ex.getMessage()); return; }
         int row = table.getSelectedRow();
         String id = row >= 0 ? (String) model.getValueAt(row, 0) :
                 JOptionPane.showInputDialog(this, "Enter Borrow Record ID:");

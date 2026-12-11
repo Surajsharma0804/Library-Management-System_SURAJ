@@ -19,12 +19,7 @@ import java.io.File;
 import java.util.List;
 
 /**
- * Executive Book Catalogue Management Panel — Instant search filtering,
- * cover image thumbnails, Dewey Decimal prefix filter, status filter,
- * rounded status pill badges, and structured modal dialogs.
- *
- * @author University Central Library — Software Engineering Division
- * @version 2.0.0
+ * Book catalog panel with search, Dewey/status filters, cover previews, and role-based actions.
  */
 public final class BooksPanel extends JPanel {
 
@@ -182,7 +177,7 @@ public final class BooksPanel extends JPanel {
             return pill;
         });
 
-        // Right-click context menu — built dynamically in refresh() based on role
+        // Right-click menu items depend on whether the user is a student or staff
         table.addMouseListener(new MouseAdapter() {
             @Override public void mousePressed(MouseEvent e) { showPopup(e); }
             @Override public void mouseReleased(MouseEvent e) { showPopup(e); }
@@ -320,6 +315,8 @@ public final class BooksPanel extends JPanel {
 
     private void addBook() {
         if (session == null) return;
+        try { facade.rbac().require(session, com.library.security.Permissions.BOOK_ADD); }
+        catch (Exception ex) { AppTheme.error(this, "Access denied: " + ex.getMessage()); return; }
 
         JPanel f = new JPanel(new GridLayout(0, 2, 12, 12));
         f.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
@@ -365,6 +362,8 @@ public final class BooksPanel extends JPanel {
 
     private void editBook() {
         if (session == null) return;
+        try { facade.rbac().require(session, com.library.security.Permissions.BOOK_UPDATE); }
+        catch (Exception ex) { AppTheme.error(this, "Access denied: " + ex.getMessage()); return; }
         int row = table.getSelectedRow();
         if (row < 0) { AppTheme.error(this, "Please select a book first."); return; }
 
@@ -406,6 +405,8 @@ public final class BooksPanel extends JPanel {
 
     private void removeBook() {
         if (session == null) return;
+        try { facade.rbac().require(session, com.library.security.Permissions.BOOK_DELETE); }
+        catch (Exception ex) { AppTheme.error(this, "Access denied: " + ex.getMessage()); return; }
         int row = table.getSelectedRow();
         if (row < 0) { AppTheme.error(this, "Please select a book first."); return; }
 
@@ -431,19 +432,12 @@ public final class BooksPanel extends JPanel {
 
         String bookId = (String) model.getValueAt(row, 1);
         String bookTitle = (String) model.getValueAt(row, 2);
-        Student student = facade.userRepo().findStudentByUsername(session.username());
-        if (student == null) { AppTheme.error(this, "Student profile not found."); return; }
 
-        if (JOptionPane.showConfirmDialog(this,
-                "Borrow \"" + bookTitle + "\"?",
-                "Confirm Borrow", JOptionPane.YES_NO_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.YES_OPTION) return;
-        try {
-            facade.borrows().issueBook(session, bookId, student.getRegistrationNumber());
-            refresh(session);
-            AppTheme.success(this, "Book \"" + bookTitle + "\" borrowed successfully!");
-        } catch (Exception ex) {
-            AppTheme.error(this, ex.getMessage());
-        }
+        // Students cannot call issueBook (requires BORROW_ISSUE / staff only).
+        // Show an informational message; physical borrowing is processed at the counter.
+        AppTheme.error(this,
+                "To borrow \"" + bookTitle + "\", please visit the library counter.\n"
+                + "Alternatively, you can reserve the book from your Reservations page.");
     }
 
     private void reserveBook() {

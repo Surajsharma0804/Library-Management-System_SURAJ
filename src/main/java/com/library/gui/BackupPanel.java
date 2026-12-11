@@ -14,10 +14,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
- * Backup & Restore Panel — Create and manage full-system backups.
- *
- * @author University Central Library — Software Engineering Division
- * @version 2.0.0
+ * Panel for creating and restoring system backups.
  */
 public final class BackupPanel extends JPanel {
 
@@ -40,26 +37,7 @@ public final class BackupPanel extends JPanel {
     }
 
     private void build() {
-        // ── Access Guard ──────────────────────────────────────────────────────
-        boolean canAccess;
-        try {
-            facade.rbac().require(session, Permissions.BACKUP_CREATE);
-            canAccess = true;
-        } catch (Exception ex) {
-            canAccess = false;
-        }
-
-        if (!canAccess) {
-            setLayout(new BorderLayout());
-            JLabel restricted = new JLabel("Access restricted — BACKUP_CREATE permission required.");
-            restricted.setFont(AppTheme.H3);
-            restricted.setForeground(AppTheme.RED);
-            restricted.setHorizontalAlignment(SwingConstants.CENTER);
-            add(restricted, BorderLayout.CENTER);
-            return;
-        }
-
-        // ── Header ────────────────────────────────────────────────────────────
+        // Header
         JPanel hdr = new JPanel(new BorderLayout(16, 0));
         hdr.setOpaque(false);
 
@@ -91,7 +69,7 @@ public final class BackupPanel extends JPanel {
         hdr.add(titleBlock, BorderLayout.WEST);
         hdr.add(toolbar, BorderLayout.EAST);
 
-        // ── Table ─────────────────────────────────────────────────────────────
+        // Backup list table
         model = new DefaultTableModel(COLS, 0);
         table = new JTable(model) {
             @Override public boolean isCellEditable(int r, int c) { return false; }
@@ -108,6 +86,16 @@ public final class BackupPanel extends JPanel {
     public void refresh(Session s) {
         this.session = s;
         setBackground(AppTheme.bg());
+
+        // Permission check on every refresh
+        try {
+            facade.rbac().require(session, Permissions.BACKUP_CREATE);
+        } catch (Exception ex) {
+            AppTheme.error(this, "Access restricted: " + ex.getMessage());
+            if (model != null) model.setRowCount(0);
+            return;
+        }
+
         if (model == null) return;
         model.setRowCount(0);
         List<Path> backups = facade.backup().listBackups();
@@ -119,7 +107,7 @@ public final class BackupPanel extends JPanel {
         }
     }
 
-    // ── Actions ──────────────────────────────────────────────────────────────
+    // Actions
 
     private void doCreate() {
         try {
@@ -184,7 +172,7 @@ public final class BackupPanel extends JPanel {
         }.execute();
     }
 
-    // ── Helpers ───────────────────────────────────────────────────────────────
+    // Helpers
 
     private long computeSizeKb(Path dir) {
         try (var walk = Files.walk(dir)) {

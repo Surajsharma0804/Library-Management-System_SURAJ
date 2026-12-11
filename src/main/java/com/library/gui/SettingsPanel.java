@@ -15,11 +15,8 @@ import java.awt.geom.RoundRectangle2D;
 import java.util.List;
 
 /**
- * Executive System Settings Panel — JTabbedPane with Library Settings,
- * Membership Tiers, Branches, and SQLite Migration tabs.
- *
- * @author University Central Library — Software Engineering Division
- * @version 2.0.0
+ * Admin settings panel with tabs for library policies, membership tiers,
+ * branches, and SQLite migration.
  */
 public final class SettingsPanel extends JPanel {
 
@@ -67,7 +64,7 @@ public final class SettingsPanel extends JPanel {
         add(tabs, BorderLayout.CENTER);
     }
 
-    // ── Tab 1: Library Settings ───────────────────────────────────────────────
+    // Tab 1: Library Settings
 
     private JPanel buildLibrarySettingsTab() {
         JPanel outer = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 10));
@@ -164,7 +161,7 @@ public final class SettingsPanel extends JPanel {
         }
     }
 
-    // ── Tab 2: Membership Tiers ───────────────────────────────────────────────
+    // Tab 2: Membership Tiers
 
     private JPanel buildMembershipTiersTab() {
         JPanel panel = new JPanel(new BorderLayout(0, 12));
@@ -302,7 +299,7 @@ public final class SettingsPanel extends JPanel {
         }
     }
 
-    // ── Tab 3: Branches ───────────────────────────────────────────────────────
+    // Tab 3: Branches
 
     private JPanel buildBranchesTab() {
         JPanel panel = new JPanel(new BorderLayout(0, 12));
@@ -413,7 +410,7 @@ public final class SettingsPanel extends JPanel {
         }
     }
 
-    // ── Tab 4: SQLite Migration ───────────────────────────────────────────────
+    // Tab 4: SQLite Migration
 
     private JPanel buildSqliteMigrationTab() {
         JPanel panel = new JPanel(new BorderLayout(0, 12));
@@ -500,7 +497,7 @@ public final class SettingsPanel extends JPanel {
         }.execute();
     }
 
-    // ── Refresh ───────────────────────────────────────────────────────────────
+    // Refresh
 
     public void refresh(Session s) {
         this.session = s;
@@ -510,13 +507,7 @@ public final class SettingsPanel extends JPanel {
         try {
             facade.rbac().require(session, Permissions.CONFIG_VIEW);
         } catch (Exception ex) {
-            removeAll();
-            setLayout(new BorderLayout());
-            JLabel denied = new JLabel("Access restricted — CONFIG_VIEW permission required.");
-            denied.setFont(AppTheme.H3); denied.setForeground(AppTheme.RED);
-            denied.setHorizontalAlignment(SwingConstants.CENTER);
-            add(denied, BorderLayout.CENTER);
-            revalidate(); repaint();
+            AppTheme.error(this, "Access restricted — CONFIG_VIEW permission required.");
             return;
         }
 

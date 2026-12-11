@@ -15,8 +15,7 @@ import java.time.format.DateTimeParseException;
 import java.util.List;
 
 /**
- * ILL Panel — Inter-Library Loan management.
- * Requirements: 25.1
+ * Panel for managing inter-library loan requests.
  */
 public final class ILLPanel extends JPanel {
 
@@ -90,15 +89,7 @@ public final class ILLPanel extends JPanel {
 
         // STUDENT not allowed
         if (session.role() == UserRole.STUDENT) {
-            removeAll();
-            setLayout(new BorderLayout());
-            JLabel denied = new JLabel("Access restricted — ILL management is not available for students.");
-            denied.setFont(AppTheme.H3);
-            denied.setForeground(AppTheme.RED);
-            denied.setHorizontalAlignment(SwingConstants.CENTER);
-            add(denied, BorderLayout.CENTER);
-            revalidate();
-            repaint();
+            AppTheme.error(this, "Access restricted — ILL management is not available for students.");
             return;
         }
 
@@ -106,15 +97,7 @@ public final class ILLPanel extends JPanel {
         try {
             facade.rbac().require(session, Permissions.ILL_MANAGE);
         } catch (Exception ex) {
-            removeAll();
-            setLayout(new BorderLayout());
-            JLabel denied = new JLabel("Access restricted — ILL_MANAGE permission required.");
-            denied.setFont(AppTheme.H3);
-            denied.setForeground(AppTheme.RED);
-            denied.setHorizontalAlignment(SwingConstants.CENTER);
-            add(denied, BorderLayout.CENTER);
-            revalidate();
-            repaint();
+            AppTheme.error(this, "Access restricted — ILL_MANAGE permission required.");
             return;
         }
 
