@@ -1,8 +1,6 @@
-/* ═══════════════════════════════════════════════════════════
-   Central Library — Landing Page Styles
-   ═══════════════════════════════════════════════════════════ */
+/* Central Library Landing Page Styles */
 
-/* ── Reset & Base ─────────────────────────────────────────── */
+/* Reset & Base */
 *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
 
 :root {
@@ -41,7 +39,7 @@ img { max-width:100%; display:block; }
 
 .container { max-width:1140px; margin:0 auto; padding:0 24px; }
 
-/* ── Navigation ───────────────────────────────────────────── */
+/* Navigation */
 .navbar {
     position:fixed; top:0; left:0; right:0; z-index:100;
     background:rgba(250,249,246,0.8);
@@ -59,7 +57,6 @@ img { max-width:100%; display:block; }
     display:flex; align-items:center; gap:10px;
     font-weight:700; font-size:1.05rem; color:var(--text);
 }
-.nav-brand-icon { font-size:1.3rem; }
 .nav-brand-logo {
     width:32px; height:32px;
     border-radius:8px; object-fit:cover; display:block;
@@ -98,7 +95,7 @@ img { max-width:100%; display:block; }
 .mobile-toggle.open span:nth-child(2) { opacity:0; }
 .mobile-toggle.open span:nth-child(3) { top:9px; transform:rotate(-45deg); }
 
-/* ── Hero ─────────────────────────────────────────────────── */
+/* Hero */
 .hero { padding:140px 0 80px; text-align:center; }
 
 .hero-badge {
@@ -190,7 +187,7 @@ img { max-width:100%; display:block; }
 }
 .hero-img img { width:100%; }
 
-/* ── Sections ─────────────────────────────────────────────── */
+/* Sections */
 .section { padding:80px 0; }
 .section-alt { background:var(--bg-alt); }
 
@@ -211,7 +208,7 @@ img { max-width:100%; display:block; }
 }
 .section-center .section-desc { margin:0 auto; }
 
-/* ── Features Grid ─────────────────────────────────────────── */
+/* Features Grid */
 .features-grid {
     display:grid;
     grid-template-columns:repeat(auto-fit, minmax(310px, 1fr));
@@ -231,15 +228,29 @@ img { max-width:100%; display:block; }
     display:flex; align-items:center; justify-content:center;
     font-size:1.2rem; margin-bottom:16px;
 }
-.feature-icon.green  { background:rgba(45,122,84,0.08); }
-.feature-icon.orange { background:rgba(184,121,42,0.08); }
-.feature-icon.red    { background:rgba(196,77,56,0.07); }
-.feature-icon.purple { background:rgba(122,91,181,0.07); }
+.feature-icon svg { width:20px; height:20px; }
+.feature-icon.green  { background:rgba(45,122,84,0.08); color:var(--accent); }
+.feature-icon.orange { background:rgba(184,121,42,0.08); color:#b8792a; }
+.feature-icon.red    { background:rgba(196,77,56,0.07); color:#c44d38; }
+.feature-icon.purple { background:rgba(122,91,181,0.07); color:#7a5bb5; }
+.steps-grid { max-width:840px; margin:0 auto; }
+.step-card { text-align:center; }
+.step-num { margin:0 auto 16px; font-weight:800; font-size:1.05rem; }
+.mac-note {
+    max-width:700px; margin:32px auto 0;
+    background:var(--bg-card); border:1px solid var(--border);
+    border-radius:12px; padding:24px 28px;
+}
+.mac-note h3 { font-size:0.95rem; margin-bottom:8px; }
+.mac-note p { font-size:0.85rem; color:var(--text-sec); line-height:1.7; margin-bottom:8px; }
+.mac-note ol { font-size:0.85rem; color:var(--text-sec); line-height:1.8; padding-left:20px; margin-bottom:14px; }
+.mac-note .mac-cmd { font-size:0.8rem; color:var(--text-muted); margin-top:4px; margin-bottom:0; }
+.mac-note code { background:#f0ede8; padding:4px 8px; border-radius:4px; font-size:0.78rem; color:var(--text); }
 
 .feature-card h3 { font-size:0.98rem; font-weight:700; margin-bottom:8px; }
 .feature-card p  { font-size:0.87rem; color:var(--text-sec); line-height:1.65; }
 
-/* ── Screenshots Grid ──────────────────────────────────────── */
+/* Screenshots Grid */
 .screenshots-grid {
     display:grid; grid-template-columns:1fr 1fr; gap:16px;
 }
@@ -262,7 +273,7 @@ img { max-width:100%; display:block; }
     text-transform:uppercase; letter-spacing:0.04em;
 }
 
-/* ── Downloads ─────────────────────────────────────────────── */
+/* Downloads */
 .downloads-section {
     background:var(--bg-dark); color:#e8e6e3;
 }
@@ -282,7 +293,12 @@ img { max-width:100%; display:block; }
 }
 .download-card:hover { border-color:#444; transform:translateY(-2px); }
 
-.platform-icon { font-size:2.2rem; margin-bottom:14px; }
+.platform-icon {
+    width:48px; height:48px; margin:0 auto 14px;
+    border-radius:12px; background:rgba(61,154,106,0.12);
+    color:#3d9a6a; display:flex; align-items:center; justify-content:center;
+}
+.platform-icon svg { width:24px; height:24px; }
 .download-card h3 { font-size:1rem; font-weight:700; color:#e8e6e3; margin-bottom:4px; }
 .download-card p  { font-size:0.78rem; color:#707070; margin-bottom:18px; }
 .download-card .btn {
@@ -291,7 +307,7 @@ img { max-width:100%; display:block; }
 .btn-download { background:#3d9a6a; color:#fff !important; }
 .btn-download:hover { background:#4daa7a; color:#fff !important; }
 
-/* ── Tech Grid ─────────────────────────────────────────────── */
+/* Tech Grid */
 .tech-grid {
     display:grid;
     grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));
@@ -306,7 +322,7 @@ img { max-width:100%; display:block; }
 .tech-name { font-weight:700; font-size:0.88rem; margin-bottom:2px; }
 .tech-desc { font-size:0.72rem; color:var(--text-muted); }
 
-/* ── Code Block ────────────────────────────────────────────── */
+/* Code Block */
 .code-block {
     background:#1a1a1a; border-radius:var(--radius);
     overflow:hidden; border:1px solid #333; max-width:700px;
@@ -334,14 +350,14 @@ img { max-width:100%; display:block; }
 .code-body .c   { color:#5c5c5c; }
 .code-body .cmd { color:#3d9a6a; font-weight:600; }
 
-/* ── CTA Section ───────────────────────────────────────────── */
+/* CTA Section */
 .cta-section {
     background:var(--accent-glow);
     border-top:1px solid rgba(45,122,84,0.1);
     border-bottom:1px solid rgba(45,122,84,0.1);
 }
 
-/* ── Footer ────────────────────────────────────────────────── */
+/* Footer */
 .footer { padding:48px 0 32px; border-top:1px solid var(--border); }
 
 .footer-grid {
@@ -368,14 +384,14 @@ img { max-width:100%; display:block; }
 }
 .footer-bottom p { font-size:0.8rem; color:var(--text-muted); }
 
-/* ── Animations ────────────────────────────────────────────── */
+/* Animations */
 .fade-up {
     opacity:0; transform:translateY(24px);
     transition:opacity 0.6s ease, transform 0.6s ease;
 }
 .fade-up.visible { opacity:1; transform:translateY(0); }
 
-/* ── Responsive ────────────────────────────────────────────── */
+/* Responsive */
 @media (max-width:768px) {
     .nav-links {
         display:none; position:fixed; top:0; left:0; right:0; bottom:0;

@@ -1,5 +1,5 @@
 /**
- * Landing page interactions — scroll animations,
+ * Landing page interactions: scroll animations,
  * navbar state, and mobile menu toggle.
  */
 (function () {
