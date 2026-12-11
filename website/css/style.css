@@ -60,6 +60,10 @@ img { max-width:100%; display:block; }
     font-weight:700; font-size:1.05rem; color:var(--text);
 }
 .nav-brand-icon { font-size:1.3rem; }
+.nav-brand-logo {
+    width:32px; height:32px;
+    border-radius:8px; object-fit:cover; display:block;
+}
 
 .nav-links {
     display:flex; align-items:center; gap:28px; list-style:none;
