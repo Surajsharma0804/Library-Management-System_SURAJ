@@ -131,7 +131,7 @@ public final class LoginPanel extends JPanel {
         userField.addActionListener(e -> passField.requestFocusInWindow());
 
         // version footer
-        JLabel ver = lbl("Version 2.0.0 • Enterprise Edition", AppTheme.SMALL, AppTheme.fgMuted());
+        JLabel ver = lbl("Version " + com.library.config.LibraryConfiguration.version() + " • Enterprise Edition", AppTheme.SMALL, AppTheme.fgMuted());
         ver.setAlignmentX(0.5f);
 
         // info text for students

@@ -5,7 +5,7 @@ package com.library.config;
  */
 public final class LibraryConfiguration {
     private static final String APP_NAME = "Library Management System";
-    private static final String VERSION = "2.0.0";
+    private static final String VERSION = "2.0.4";
     private static final int SESSION_TIMEOUT_MINUTES = 30;
 
     private LibraryConfiguration() {}

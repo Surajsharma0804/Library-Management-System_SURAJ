@@ -51,7 +51,7 @@ const LoginPage = (() => {
                     <p style="text-align:center; margin-top:16px; font-size:0.8125rem; color:var(--text-muted);">
                         Contact your administrator for login credentials
                     </p>
-                    <p class="login-footer">Version 2.0.0 &bull; Enterprise Edition</p>
+                    <p class="login-footer">Version 2.0.4 &bull; Enterprise Edition</p>
                 </div>
             </div>
         `;
